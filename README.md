@@ -1,0 +1,51 @@
+<!-- Owner: TODO (team member responsible for this file) -->
+# MovieLens Database Project
+
+CEN 317E Database Systems dönem projesi. Uygulamanın web katmanı Spring Boot, veritabanı MySQL 8.4. SQL sorguları MySQL Connector/J üzerinden `java.sql` ile çalışır.
+
+## Yerel kurulum
+
+Java 17 veya üzeri, Maven ve Docker Compose gerekir.
+
+1. `.env.example` dosyasını `.env` adıyla kopyala ve iki parola alanını doldur. Docker Compose ve aşağıdaki komutların okuyabilmesi için değerleri kabuk uyumlu biçimde yaz.
+2. Proje klasöründe şu komutları çalıştır:
+
+   ```sh
+   docker compose up -d --wait mysql
+   ```
+
+   İlk kurulumda Docker, `db/` içindeki şemayı ve iki örnek film kaydını yükler.
+3. Uygulamayı çalıştır:
+
+   ```sh
+   set -a
+   . ./.env
+   set +a
+   mvn spring-boot:run
+   ```
+
+4. Film listesini [localhost:8080/api/movies](http://localhost:8080/api/movies) adresinden kontrol et.
+
+Docker dışında çalışan bir MySQL sunucusuna bağlanmak için `MYSQL_USER`, `MYSQL_PASSWORD` ve `MOVIELENS_DB_URL` ortam değişkenlerini ayarla ve şema dosyasını hedef veritabanına uygula.
+
+## Başlangıç şeması
+
+| Sorumlu | Ana tablolar |
+| --- | --- |
+| Bahadır | `movies`, `watchlists` |
+| Berna | `users`, `ratings` |
+| Efe | `genres`, `tags` |
+
+`movie_genres` ve `watchlist_movies` ilişki tablolarıdır. Film listeleme sorgusu ilk JDBC örneğidir. MovieLens veri aktarımı, kalan CRUD işlemleri ve web arayüzü proje geliştikçe eklenecek.
+
+## Ekip çalışması
+
+Her üye bir özellik dalında çalışır ve değişikliğini pull request ile `main` dalına önerir. Şema değişikliklerini ekipçe inceleyin. Yerel bağlantı parolaları `.env` dosyasında tutulur ve Git tarafından yok sayılır.
+
+## Teslim ve sunum
+
+- Her dosyanın başındaki `Owner` alanına dosyayı yazan ekip üyesinin adını girin.
+- Değerlendirme formu 6 ana tablo ve tablo başına 5 anahtar olmayan sütun istiyor. Teslim yönergesinde 3 tablo ve 3 sütun yazıyor. Başlangıç şeması değerlendirme formundaki 6/5 şartına göre hazırlandı.
+- Overview sayfasında tablo sahiplerini işaretleyin. Her üye için ayrı bir sayfa açıp anahtarları, sütun tiplerini ve doğrulanmış CRUD durumlarını kaydedin. Raporu ve formdaki açıklamaları ekip üyeleri kendi cümleleriyle yazmalı.
+- Kaynak kodu, raporu, sunumu, doldurulmuş değerlendirme formunu ve GitHub bağlantısını tek ZIP paketine koyun. Bağımlılıkları ve derleme çıktılarını pakete dahil etmeyin.
+- Sunumda ER diyagramını, 3NF örneğini, tablo başına satır sayısını ve her üye için gerçek CRUD SQL'i ile bir JOIN, GROUP BY/HAVING veya alt sorgu örneğini gösterin. Canlı demoda arama, filtreleme, ekleme, güncelleme, silme ve bir doğrulama örneği gösterin.

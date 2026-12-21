@@ -1,0 +1,6 @@
+# Owner: TODO (team member responsible for this file)
+target/
+.env
+.DS_Store
+.idea/
+*.iml
