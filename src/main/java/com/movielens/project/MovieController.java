@@ -1,12 +1,18 @@
-// Owner: TODO (team member responsible for this file)
+// Owner: Bahadır Kurt
 package com.movielens.project;
 
+import java.net.URI;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
+@RequestMapping("/api/movies")
 class MovieController {
     private final MovieRepository movies;
 
@@ -14,8 +20,47 @@ class MovieController {
         this.movies = movies;
     }
 
-    @GetMapping("/api/movies")
-    List<MovieRepository.Movie> listMovies() throws SQLException {
-        return movies.listMovies();
+    @GetMapping
+    List<MovieRepository.Movie> listMovies(@RequestParam(defaultValue = "") String q,
+                                            @RequestParam(required = false) Integer year) throws SQLException {
+        return movies.listMovies(q.strip(), year);
+    }
+
+    @GetMapping("/{id}")
+    MovieRepository.Movie detail(@PathVariable long id) throws SQLException {
+        return movies.find(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @PostMapping
+    ResponseEntity<MovieRepository.Movie> create(@RequestBody MovieInput input) throws SQLException {
+        long id = movies.create(input.validated());
+        return ResponseEntity.created(URI.create("/api/movies/" + id)).body(detail(id));
+    }
+
+    @PutMapping("/{id}")
+    MovieRepository.Movie update(@PathVariable long id, @RequestBody MovieInput input) throws SQLException {
+        if (!movies.update(id, input.validated())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return detail(id);
+    }
+
+    @DeleteMapping("/{id}")
+    ResponseEntity<?> delete(@PathVariable long id) throws SQLException {
+        try {
+            return movies.delete(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+        } catch (SQLIntegrityConstraintViolationException ex) {
+            if (ex.getErrorCode() != 1451) {
+                throw ex;
+            }
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message",
+                    "Önce filme bağlı puanları, etiketleri ve izleme listesi kayıtlarını kaldırın."));
+        }
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    Map<String, String> invalidMovie(IllegalArgumentException error) {
+        return Map.of("message", error.getMessage());
     }
 }

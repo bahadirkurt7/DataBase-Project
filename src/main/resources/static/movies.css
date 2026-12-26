@@ -1,0 +1,66 @@
+/* Owner: Bahadır Kurt */
+* { box-sizing: border-box; }
+body { margin: 0; color: #182a34; background: #f6f7f5; font: 16px/1.5 system-ui, sans-serif; }
+header { background: #122d35; color: white; }
+header div, main { width: min(960px, 92%); margin: auto; }
+header div, .heading, footer, #search { display: flex; align-items: center; gap: 12px; }
+header div { padding: 20px 0; gap: 24px; }
+strong { font-size: 22px; letter-spacing: -1px; color: #9deacb; }
+header span { font-size: 14px; }
+.heading { justify-content: space-between; margin: 48px 0 24px; }
+h1 { font-size: clamp(25px, 4vw, 38px); letter-spacing: -1px; margin: 0; }
+input, button { font: inherit; padding: 11px 16px; border-radius: 8px; }
+input { background: white; color: inherit; border: 1px solid #b5c4c5; width: 100%; min-width: 0; }
+#search input[type=number] { max-width: 110px; }
+button { background: #086456; border: none; color: white; cursor: pointer; font-weight: 600; white-space: nowrap; }
+button:hover { filter: brightness(.85); }
+button:disabled { opacity: .5; }
+.plain { background: transparent; color: #066456; padding: 4px 0; }
+.plain:hover { text-decoration: underline; }
+#status, th { font-size: 14px; color: #506069; }
+table { border-collapse: collapse; background: white; width: 100%; }
+td, th { padding: 16px; text-align: left; border-bottom: 1px solid #dce2df; }
+td:first-child button { color: #182a34; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+td:last-child, th:last-child { text-align: right; }
+dialog { width: min(440px, 95%); color: inherit; border: none; border-radius: 16px; padding: 26px; }
+dialog::backdrop { background: #0e242eb0; }
+h2 { margin-top: 0; }
+fieldset { margin: 0; padding: 0; border: none; }
+label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 14px; }
+label input { margin-top: 4px; font-weight: 400; font-size: 16px; }
+footer { justify-content: flex-end; }
+#cancel { margin-right: auto; }
+.danger, #error { color: #ac2434; }
+.danger { background: #ffeded; }
+@media (max-width: 560px) {
+    td, th { padding: 10px 6px; }
+    #search { flex-wrap: wrap; }
+    #search input[type=search] { flex-basis: 100%; }
+    #search button { flex: 1; }
+    .heading { margin-top: 28px; }
+}
+header div, nav, #lists section > div:first-child, .entries div { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+header span { margin-left: auto; color: #b8d1d0; }
+nav a { color: #daebe8; text-decoration: none; padding: 6px 0; }
+nav a[aria-current], nav a:hover { color: #9deacb; box-shadow: inset 0 -2px #9deacb; }
+textarea { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #b5c4c5; resize: vertical; }
+label input[type=checkbox] { width: auto; accent-color: #086456; }
+.alert { color: #ac2434; }
+#results td:last-child .plain + button { margin-left: 20px; }
+#choices { max-height: 34vh; overflow: auto; margin-bottom: 20px; }
+.choice { background: #e5f3ed; color: #115345; text-align: left; width: 100%; margin-bottom: 6px; white-space: normal; overflow-wrap: anywhere; }
+#quick button { width: 100%; }
+#lists section { background: white; margin-bottom: 16px; padding: 18px 22px; border: 1px solid #dce2df; border-radius: 12px; overflow-wrap: anywhere; }
+#lists section > div:first-child button:first-child { font-size: 19px; white-space: normal; text-align: left; }
+#lists section > div:first-child span { color: #506069; font-size: 14px; margin-right: auto; }
+#lists p { margin: 8px 0 0; color: #506069; white-space: pre-wrap; }
+.entries { margin-top: 16px; border-top: 1px solid #dce2df; padding-top: 12px; }
+.entries div { justify-content: space-between; margin-bottom: 10px; }
+.entries a { display: block; margin-top: 12px; color: #086456; font-weight: 600; }
+@media (max-width: 600px) {
+    nav { order: 3; width: 100%; }
+    #results td:last-child .plain { display: block; margin: 0 0 0 auto; font-size: 14px; }
+    #results td:last-child .plain + button { margin-left: auto; }
+    .heading { flex-wrap: wrap; }
+    #lists section > div:first-child button:first-child { width: 100%; }
+}

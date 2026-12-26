@@ -1,0 +1,36 @@
+<!-- Owner: Bahadır Kurt -->
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İzleme listelerim · MovieLens</title>
+  <link rel="stylesheet" href="/movies.css">
+  <script src="/api.js" defer></script>
+  <script src="/watchlists.js" defer></script>
+</head>
+<body>
+  <header><div><strong>MovieLens</strong><nav><a href="/">Filmler</a><a href="/watchlists.html" aria-current="page">İzleme listelerim</a></nav><span>@bahadir_demo</span></div></header>
+  <main>
+    <section class="heading">
+      <h1>İzleme listelerim</h1>
+      <button id="new-list">+ Yeni liste</button>
+    </section>
+    <p role="status" id="list-status"></p>
+    <div id="lists"></div>
+  </main>
+  <dialog aria-labelledby="list-heading">
+    <form id="list-editor">
+      <h2 id="list-heading"></h2>
+      <label>Liste adı<input name="title" maxlength="100" required placeholder="Örn. Hafta sonu"></label>
+      <label>Açıklama<textarea name="description" maxlength="500" rows="3"></textarea></label>
+      <label><input type="checkbox" name="isPublic"> Herkese açık</label>
+      <p role="alert" class="alert"></p>
+      <footer>
+        <button type="button" class="plain" id="close-list">Vazgeç</button>
+        <button>Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

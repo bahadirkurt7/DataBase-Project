@@ -24,7 +24,9 @@ Java 17 veya üzeri, Maven ve Docker Compose gerekir.
    mvn spring-boot:run
    ```
 
-4. Film listesini [localhost:8080/api/movies](http://localhost:8080/api/movies) adresinden kontrol et.
+4. [Film kataloğunu](http://localhost:8080/) aç. Film adına veya yıla göre ara. Detaylar için film adına, güncellemek veya silmek için **Düzenle** düğmesine tıkla.
+
+Docker Desktop, `mounts denied` hatası verirse **Settings → Resources → File sharing** bölümünden projenin `db` klasörünü paylaş ve kurulum komutunu tekrar çalıştır.
 
 Docker dışında çalışan bir MySQL sunucusuna bağlanmak için `MYSQL_USER`, `MYSQL_PASSWORD` ve `MOVIELENS_DB_URL` ortam değişkenlerini ayarla ve şema dosyasını hedef veritabanına uygula.
 
@@ -36,7 +38,19 @@ Docker dışında çalışan bir MySQL sunucusuna bağlanmak için `MYSQL_USER`,
 | Berna | `users`, `ratings` |
 | Efe | `genres`, `tags` |
 
-`movie_genres` ve `watchlist_movies` ilişki tablolarıdır. Film listeleme sorgusu ilk JDBC örneğidir. MovieLens veri aktarımı, kalan CRUD işlemleri ve web arayüzü proje geliştikçe eklenecek.
+`movie_genres` ve `watchlist_movies` ilişki tablolarıdır. Film kataloğu başlangıçta iki örnek kayıt kullanır.
+
+## Film API’si
+
+- `GET /api/movies?q=Train&year=2024` adında Train geçen 2024 filmlerini listeler. Her iki filtre isteğe bağlıdır. Sonuçlar başlığa göre sıralanır ve ilk 100 film döner.
+- `GET /api/movies/{id}` tek film getirir.
+- `POST /api/movies` film ekler. `PUT /api/movies/{id}` kaydın tüm alanlarını günceller. Örnek JSON gövdesi:
+
+  ```json
+  {"title":"Örnek film","releaseYear":2024,"imdbId":null,"tmdbId":null}
+  ```
+
+- `DELETE /api/movies/{id}` başarılı olduğunda 204 döner. Puan, etiket veya izleme listesi bağlantısı varsa silme işlemi 409 döner.
 
 ## Ekip çalışması
 
