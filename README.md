@@ -63,3 +63,17 @@ Her üye bir özellik dalında çalışır ve değişikliğini pull request ile 
 - Overview sayfasında tablo sahiplerini işaretleyin. Her üye için ayrı bir sayfa açıp anahtarları, sütun tiplerini ve doğrulanmış CRUD durumlarını kaydedin. Raporu ve formdaki açıklamaları ekip üyeleri kendi cümleleriyle yazmalı.
 - Kaynak kodu, raporu, sunumu, doldurulmuş değerlendirme formunu ve GitHub bağlantısını tek ZIP paketine koyun. Bağımlılıkları ve derleme çıktılarını pakete dahil etmeyin.
 - Sunumda ER diyagramını, 3NF örneğini, tablo başına satır sayısını ve her üye için gerçek CRUD SQL'i ile bir JOIN, GROUP BY/HAVING veya alt sorgu örneğini gösterin. Canlı demoda arama, filtreleme, ekleme, güncelleme, silme ve bir doğrulama örneği gösterin.
+
+## MovieLens film aktarımı
+
+MySQL çalışırken proje kökünde Python 3 ile aşağıdaki komutları çalıştır. Betik Docker Compose üzerinden MySQL'e bağlanır.
+
+```sh
+mkdir -p target
+curl -fsSL https://files.grouplens.org/datasets/movielens/ml-latest-small.zip -o target/ml-latest-small.zip
+python3 scripts/import_movielens.py
+```
+
+[GroupLens MovieLens Latest Small](https://grouplens.org/datasets/movielens/latest/) arşivindeki `movies.csv` ve `links.csv` dosyaları film adına, yıla, IMDb ve TMDB numaralarına kaynak olur. Kullanım koşulları ve atıf bilgileri arşivdeki README dosyasındadır.
+
+Betik ilk çalıştırmada `movies.movielens_id` sütununu benzersiz olarak ekler. Tekrar çalıştırıldığında yalnızca eksik filmleri ekler. Yerel kayıtlar ve mevcut düzenlemeler korunur. Tür, puan ve etiket aktarırken CSV'deki `movieId` değerini `movies.movielens_id` ile eşleştirip ilişkilerde yerel `movie_id` değerini kullanın.
