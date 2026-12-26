@@ -10,6 +10,11 @@ const save = document.querySelector('#save');
 const remove = document.querySelector('#delete');
 let movieId;
 let requestNumber = 0;
+const pagination = document.querySelector('#pagination');
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+let page = 1;
+let filters = new URLSearchParams();
 
 function showMovie(movie, readOnly) {
     movieId = movie?.id;
@@ -25,14 +30,17 @@ function showMovie(movie, readOnly) {
     dialog.showModal();
 }
 
-async function loadMovies() {
+async function loadMovies(targetPage = page) {
+    pagination.hidden = true;
+    const params = new URLSearchParams(filters);
+    params.set('page', targetPage);
     const current = ++requestNumber;
     statusText.textContent = 'Filmler yükleniyor…';
     results.replaceChildren();
     try {
-        const rows = await request('movies?' + new URLSearchParams(new FormData(search)));
+        const {items, total, totalPages, pageSize, page: actualPage} = await request('movies?' + params);
         if (current !== requestNumber) return;
-        for (const movie of rows) {
+        for (const movie of items) {
             const row = results.insertRow();
             const title = document.createElement('button');
             title.className = 'plain';
@@ -50,8 +58,13 @@ async function loadMovies() {
             addToList.onclick = () => chooseList(movie);
             row.insertCell().append(addToList, edit);
         }
-        statusText.textContent = rows.length === 100 ? 'İlk 100 film gösteriliyor.'
-            : rows.length ? rows.length + ' film' : 'Film bulunamadı.';
+        page = actualPage;
+        const start = (page - 1) * pageSize + 1;
+        statusText.textContent = total ? `${total.toLocaleString('tr-TR')} film · ${start}–${start + items.length - 1} arası gösteriliyor` : 'Film bulunamadı.';
+        previous.disabled = page === 1;
+        next.disabled = page >= totalPages;
+        document.querySelector('#page-number').textContent = `Sayfa ${page} / ${totalPages}`;
+        pagination.hidden = totalPages <= 1;
     } catch {
         if (current === requestNumber) statusText.textContent = 'Film listesi alınamadı. MySQL bağlantısını kontrol edin.';
     }
@@ -87,10 +100,22 @@ dialog.oncancel = event => {
 };
 document.querySelector('#cancel').onclick = () => dialog.close();
 document.querySelector('#add').onclick = () => showMovie(null, false);
+function applySearch() {
+    filters = new URLSearchParams(new FormData(search));
+    loadMovies(1);
+}
+
+async function goToPage(target) {
+    await loadMovies(target);
+    search.scrollIntoView({block: 'start'});
+}
+
+previous.onclick = () => goToPage(page - 1);
+next.onclick = () => goToPage(page + 1);
 search.onsubmit = event => {
     event.preventDefault();
-    loadMovies();
+    applySearch();
 };
-search.onreset = () => setTimeout(loadMovies);
-search.elements.q.onsearch = loadMovies;
-loadMovies();
+search.onreset = () => setTimeout(applySearch);
+search.elements.q.onsearch = applySearch;
+applySearch();

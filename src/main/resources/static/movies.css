@@ -64,3 +64,13 @@ label input[type=checkbox] { width: auto; accent-color: #086456; }
     .heading { flex-wrap: wrap; }
     #lists section > div:first-child button:first-child { width: 100%; }
 }
+
+#pagination { justify-content: center; margin: 24px 0 48px; font-size: 14px; }
+#pagination[hidden] { display: none; }
+#pagination button { padding: 9px 12px; }
+#pagination button:disabled { cursor: default; }
+#page-number { font-variant-numeric: tabular-nums; }
+@media (max-width: 440px) {
+    #pagination { gap: 8px; }
+    #pagination button { padding: 8px; }
+}

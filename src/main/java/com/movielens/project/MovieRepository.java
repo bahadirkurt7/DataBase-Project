@@ -26,26 +26,45 @@ class MovieRepository {
                 row.getObject("tmdb_id", Long.class));
     }
 
-    List<Movie> listMovies(String query, Integer year) throws SQLException {
-        String sql = """
-                SELECT movie_id, title, release_year, imdb_id, tmdb_id
-                FROM movies
-                WHERE LOCATE(?, title) > 0 AND (? IS NULL OR release_year = ?)
-                ORDER BY title, movie_id LIMIT 100
-                """;
+    private static final int PAGE_SIZE = 20;
+    private static final String FILTER = " FROM movies WHERE LOCATE(?, title) > 0 AND (? IS NULL OR release_year = ?)";
+
+    record MoviePage(List<Movie> items, long page, long totalPages, long total, int pageSize) {}
+
+    private void bindFilters(PreparedStatement statement, String query, Integer year) throws SQLException {
+        statement.setString(1, query);
+        statement.setObject(2, year);
+        statement.setObject(3, year);
+    }
+
+    MoviePage listMovies(String query, Integer year, long requestedPage) throws SQLException {
+        String sql = "SELECT movie_id, title, release_year, imdb_id, tmdb_id" + FILTER
+                + " ORDER BY title, movie_id LIMIT ? OFFSET ?";
         List<Movie> movies = new ArrayList<>();
         try (var connection = database.openConnection();
+             var count = connection.prepareStatement("SELECT COUNT(*)" + FILTER);
              var statement = connection.prepareStatement(sql)) {
-            statement.setString(1, query);
-            statement.setObject(2, year);
-            statement.setObject(3, year);
+            // Read the count and rows from the same MySQL snapshot.
+            connection.setAutoCommit(false);
+            bindFilters(count, query, year);
+            long total;
+            try (var rows = count.executeQuery()) {
+                rows.next();
+                total = rows.getLong(1);
+            }
+            long totalPages = (total + PAGE_SIZE - 1) / PAGE_SIZE;
+            long page = Math.max(1, Math.min(requestedPage, totalPages));
+            bindFilters(statement, query, year);
+            statement.setInt(4, PAGE_SIZE);
+            statement.setLong(5, (page - 1) * PAGE_SIZE);
             try (var rows = statement.executeQuery()) {
                 while (rows.next()) {
                     movies.add(readMovie(rows));
                 }
             }
+            connection.commit();
+            return new MoviePage(movies, page, totalPages, total, PAGE_SIZE);
         }
-        return movies;
     }
 
     Optional<Movie> find(long id) throws SQLException {

@@ -42,7 +42,8 @@ Docker dışında çalışan bir MySQL sunucusuna bağlanmak için `MYSQL_USER`,
 
 ## Film API’si
 
-- `GET /api/movies?q=Train&year=2024` adında Train geçen 2024 filmlerini listeler. Her iki filtre isteğe bağlıdır. Sonuçlar başlığa göre sıralanır ve ilk 100 film döner.
+- `GET /api/movies?q=Train&year=2024` adında Train geçen 2024 filmlerini listeler. Her iki filtre isteğe bağlıdır. Sonuçlar başlığa ve film kimliğine göre sıralanır. Varsayılan yanıt ilk 20 filmi dizi olarak verir.
+- `GET /api/movies?page=2` ile 20 filmlik sayfalar alınır. Yanıt `items`, `page`, `pageSize`, `total` ve `totalPages` alanlarını içerir. `q` ve `year` filtreleriyle kullanılabilir.
 - `GET /api/movies/{id}` tek film getirir.
 - `POST /api/movies` film ekler. `PUT /api/movies/{id}` kaydın tüm alanlarını günceller. Örnek JSON gövdesi:
 
