@@ -27,15 +27,18 @@ def client():
     return call
 
 
-def check(owner, visitor):
-    movie, other = owner("movies")[:2]
+def check(owner, visitor, movie, other):
+    owner("watchlists", "POST", {"title": "   "}, 400)
     created = owner("watchlists", "POST", {"title": "Geçici test"}, 201)
     path = "watchlists/" + str(created["id"])
     entries = path + "/movies"
     first = entries + "/" + str(movie["id"])
     second = entries + "/" + str(other["id"])
     try:
+        assert owner(entries) == []
         owner(first, "POST", expected=204)
+        owner(first, "POST", expected=409)
+        owner("movies/" + str(movie["id"]), "DELETE", expected=409)
         for public in (False, True, False):
             owner(path, "PUT", {"title": "Görünürlük testi", "isPublic": public}, 204)
             assert all(row["id"] != created["id"] for row in visitor("watchlists"))
@@ -46,6 +49,8 @@ def check(owner, visitor):
                 assert visitor(entries) == owner(entries)
             else:
                 visitor(entries, expected=404)
+            print(owner("demo-user")["username"], "public" if public else "private",
+                  "visitor read:", 200 if public else 404)
             visitor(path, "PUT", {"title": "İzinsiz"}, 404)
             visitor(path, "DELETE", expected=404)
             visitor(first, "DELETE", expected=404)
@@ -63,6 +68,17 @@ if __name__ == "__main__":
     second("demo-user", "PUT", {"username": "ml_small_1"}, 400)
     assert first("demo-user")["username"] == "bahadir_demo"
     assert second("demo-user")["username"] == "deniz_demo"
-    check(first, second)
-    check(second, first)
+    other = first("movies")[0]
+    first("movies", "POST", {"title": "Film testi", "releaseYear": 99}, 400)
+    movie = first("movies", "POST", {"title": "Geçici demo filmi", "releaseYear": 2023}, 201)
+    film_path = "movies/" + str(movie["id"])
+    try:
+        edited = first(film_path, "PUT", {"title": "Güncellenmiş demo filmi", "releaseYear": 2024})
+        assert first(film_path) == edited
+        assert edited["releaseYear"] == 2024 and edited["title"] == "Güncellenmiş demo filmi"
+        check(first, second, edited, other)
+        check(second, first, edited, other)
+    finally:
+        first(film_path, "DELETE", expected=204)
+    first(film_path, expected=404)
     print("Both sessions passed visibility, ownership and membership checks.")
