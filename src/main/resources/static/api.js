@@ -1,7 +1,7 @@
 // Owner: Bahadır Kurt
 async function request(path, method = 'GET', data) {
     const headers = { 'Content-Type': 'application/json' };
-    if (path.startsWith('watchlists')) {
+    if (path.startsWith('watchlists') || path.endsWith('/rating')) {
         await accountReady;
         if (!displayedUser) throw new Error('Hesap bilgisi alınamadı. Sayfayı yenileyin.');
         headers['X-Demo-User'] = displayedUser;

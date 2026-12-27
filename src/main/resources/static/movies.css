@@ -113,3 +113,17 @@ label input[type=checkbox] { width: auto; accent-color: #086456; }
     .demo-user { font-size: 12px; }
     .demo-user select { display: block; margin: 4px 0 0; }
 }
+
+#my-rating legend { font-weight: 700; margin-bottom: 8px; }
+#my-rating small { color: #506069; font-weight: 400; }
+#my-rating textarea { display: block; margin-top: 4px; font-size: 16px; font-weight: 400; }
+.scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; }
+.scores label { margin: 0; position: relative; }
+.scores input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.scores span { display: block; border: 1px solid #b5c4c5; text-align: center; border-radius: 8px; padding: 8px 0; }
+.scores input:checked + span { background: #086456; color: white; border-color: #086456; }
+.scores input:focus-visible + span { outline: 2px solid #182a34; outline-offset: 2px; }
+.rating-actions { display: flex; gap: 18px; flex-wrap: wrap; }
+#rating-status { margin: 8px 0; color: #086456; font-size: 14px; }
+#heading { overflow-wrap: anywhere; }
+#movie-links { font-size: 14px; color: #506069; }

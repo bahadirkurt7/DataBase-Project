@@ -2,6 +2,7 @@
 package com.movielens.project;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,15 @@ class DemoUserController {
     static String current(HttpSession session) {
         String selected = (String) session.getAttribute(KEY);
         return selected == null ? ACCOUNTS.get(0) : selected;
+    }
+
+    static String viewer(HttpServletRequest request) {
+        String current = current(request.getSession());
+        String displayed = request.getHeader("X-Demo-User");
+        if (displayed != null && !displayed.equals(current)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Örnek hesap değişti.");
+        }
+        return current;
     }
 
     @GetMapping
