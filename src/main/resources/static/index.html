@@ -7,11 +7,12 @@
   <title>Film kataloğu · MovieLens</title>
   <link rel="stylesheet" href="/movies.css">
   <script src="/api.js" defer></script>
+  <script src="/labels.js" defer></script>
   <script src="/movies.js" defer></script>
   <script src="/watchlists.js" defer></script>
 </head>
 <body>
-  <header><div><strong>MovieLens</strong><nav><a href="/" aria-current="page">Filmler</a><a href="/watchlists.html">İzleme listelerim</a><a href="/profile.html">Hesabım</a></nav><label class="demo-user">Örnek hesap
+  <header><div><strong>MovieLens</strong><nav><a href="/" aria-current="page">Filmler</a><a href="/watchlists.html">İzleme listelerim</a><a href="/labels.html">Türler ve etiketler</a><a href="/profile.html">Hesabım</a></nav><label class="demo-user">Örnek hesap
     <select id="demo-user" disabled aria-label="Örnek hesap"><option>Yükleniyor…</option></select>
   </label></div></header>
   <main>
@@ -43,6 +44,24 @@
       <p id="score"></p>
       <div id="genres"></div>
       <div id="tags"></div>
+    </section>
+    <section id="classification" hidden>
+      <details id="own-labels">
+        <summary>Etiketlerim</summary>
+        <div id="personal-tags"></div>
+        <form id="tag-form">
+          <label>Etiket<input name="text" maxlength="255" placeholder="Örn. ters köşe" required></label>
+          <label><input type="checkbox" name="isPublic"> Onaydan sonra herkese açık</label>
+          <button>Etiket ekle</button>
+        </form>
+        <p role="status" id="tag-notice"></p>
+      </details>
+      <details id="film-types">
+        <summary>Film türlerini düzenle</summary>
+        <p>Bu değişiklikler tüm kataloğa yansır.</p>
+        <div id="film-options"></div>
+        <p role="status" id="link-notice"></p>
+      </details>
     </section>
     <form id="my-rating" hidden>
       <fieldset disabled>
