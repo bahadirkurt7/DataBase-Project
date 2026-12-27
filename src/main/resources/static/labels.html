@@ -1,0 +1,43 @@
+<!-- Owner: Bahadır Kurt -->
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Türler ve etiketler · MovieLens</title>
+  <link rel="stylesheet" href="/movies.css">
+  <script src="/api.js" defer></script>
+  <script src="/labels.js" defer></script>
+</head>
+<body>
+  <header><div><strong>MovieLens</strong><nav><a href="/">Filmler</a><a href="/watchlists.html">İzleme listelerim</a><a href="/labels.html" aria-current="page">Türler ve etiketler</a><a href="/profile.html">Hesabım</a></nav><label class="demo-user">Örnek hesap
+    <select id="demo-user" disabled aria-label="Örnek hesap"><option>Yükleniyor…</option></select>
+  </label></div></header>
+  <main id="library">
+    <section class="heading">
+      <h1>Türler ve etiketler</h1>
+      <button id="create-genre">+ Tür ekle</button>
+    </section>
+    <div class="label-tabs" role="group" aria-label="Koleksiyon seçimi">
+      <button id="genre-tab" aria-pressed="true">Film türleri</button>
+      <button id="tag-tab" aria-pressed="false">Etiketlerim</button>
+    </div>
+    <p id="label-status" role="status"></p>
+    <div id="label-list"></div>
+  </main>
+  <dialog id="genre-dialog" aria-labelledby="genre-heading">
+    <form id="genre-form">
+      <h2 id="genre-heading"></h2>
+      <label>Tür adı<input name="name" maxlength="80" required></label>
+      <label>Açıklama<textarea name="description" rows="3" maxlength="400"></textarea></label>
+      <label>Sıralama önceliği<input name="displayOrder" type="number" min="0" max="65535" required></label>
+      <label><input type="checkbox" name="active"> Katalogda göster</label>
+      <p role="alert" class="alert"></p>
+      <footer>
+        <button class="plain" type="button" id="dismiss-genre">Vazgeç</button>
+        <button>Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

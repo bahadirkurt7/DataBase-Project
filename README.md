@@ -205,3 +205,24 @@ Film adına tıklayıp 0,5–5 aralığında yarım puan adımlarıyla oy verebi
 - `DELETE /api/movies/{id}/rating` yalnızca seçili hesabın oyunu ve yorumunu kaldırır.
 
 Uygulama çalışırken `python3 -B scripts/check_ratings.py` iki oturumla puan doğrulamasını, kayıt işlemlerini, oy sayısını ve ortalamayı kontrol eder. Test kendi geçici filmini ve puanlarını temizler.
+
+## Türler ve kişisel etiketler
+
+[Türler ve etiketler](http://127.0.0.1:8080/labels.html) sayfasında tür adı, açıklama, sıralama önceliği, durum ve bağlı film sayısı görünür. Katalog türleri film kayıtları gibi ortak düzenlenir. Türün adını değiştirmek tüm bağlı filmleri etkiler. Katalogda türü pasife almak film bağlantılarını korur. Yalnızca boş türler silinebilir.
+
+Film kataloğunda bir film adına tıkla. **Film türlerini düzenle** bölümünde türleri işaretleyip kaldırabilirsin. Her değişiklik anında kaydedilir. **Etiketlerim** bölümünden o filme kişisel bir etiket ekleyebilir, düzenleyebilir veya silebilirsin. Tüm kişisel etiketlerin tür yönetimi sayfasının **Etiketlerim** sekmesinde de görünür.
+
+Etiket sahibi sunucudaki oturumdan belirlenir. Örnek hesapları kullananlar ilgili hesabın etiketlerini paylaşır. Yeni etiketler varsayılan olarak özeldir. Herkese açık seçeneği işaretlense bile yalnızca onaylı etiketler toplulukta görünür. Onaylı etiket metni değişirse yeniden onay gerekir. Moderasyon ekranı bu sürümde bulunmuyor.
+
+| API | İşlem |
+| --- | --- |
+| `GET /api/genres` | Pasif türler dahil yönetim listesi ve film sayıları |
+| `POST /api/genres` | Tür oluşturma |
+| `PUT /api/genres/{id}`, `DELETE /api/genres/{id}` | Tür düzenleme ve bağlantısız türü silme |
+| `GET /api/movies/{movieId}/genres` | Filmle ilişkili tür kimlikleri |
+| `PUT /api/movies/{movieId}/genres/{id}`, `DELETE /api/movies/{movieId}/genres/{id}` | Türü filme bağlama ve bağlantıyı kaldırma |
+| `GET /api/tags`, `GET /api/tags?movieId=3` | Oturum sahibinin tüm etiketleri veya tek filme ait etiketleri |
+| `POST /api/movies/{movieId}/tags` | Etiket oluşturma |
+| `PUT /api/tags/{id}`, `DELETE /api/tags/{id}` | Kendi etiketini güncelleme ve silme |
+
+Yerel uygulama çalışırken `python3 -B scripts/check_labels.py` ile geçici film, tür ve etiket kayıtlarında ilişki kısıtlarını, filtreleri ve iki ayrı oturumun etiket izinlerini kontrol edebilirsin.

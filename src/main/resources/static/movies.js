@@ -127,6 +127,7 @@ unrate.onclick = () => {
 
 function showMovie(movie, readOnly) {
     community.hidden = !readOnly;
+    document.querySelector('#classification').hidden = !readOnly;
     const current = ++detailRequest;
     ratingForm.hidden = !readOnly;
     fields.hidden = readOnly;
@@ -139,6 +140,7 @@ function showMovie(movie, readOnly) {
     if (readOnly) {
         loadCommunity(movie.id, current);
         loadRating(movie.id, current);
+        initClassification(movie.id, () => current === detailRequest, () => loadCommunity(movie.id, current));
     }
     movieId = movie?.id;
     document.querySelector('#heading').textContent = readOnly
