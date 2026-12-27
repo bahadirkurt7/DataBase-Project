@@ -24,7 +24,9 @@ Java 17 veya üzeri, Maven ve Docker Compose gerekir.
    mvn spring-boot:run
    ```
 
-4. Film listesini [localhost:8080/api/movies](http://localhost:8080/api/movies) adresinden kontrol et.
+4. [Film kataloğunu](http://localhost:8080/) aç. Film adına veya yıla göre ara. Detaylar için film adına, güncellemek veya silmek için **Düzenle** düğmesine tıkla.
+
+Docker Desktop, `mounts denied` hatası verirse **Settings → Resources → File sharing** bölümünden projenin `db` klasörünü paylaş ve kurulum komutunu tekrar çalıştır.
 
 Docker dışında çalışan bir MySQL sunucusuna bağlanmak için `MYSQL_USER`, `MYSQL_PASSWORD` ve `MOVIELENS_DB_URL` ortam değişkenlerini ayarla ve şema dosyasını hedef veritabanına uygula.
 
@@ -36,7 +38,20 @@ Docker dışında çalışan bir MySQL sunucusuna bağlanmak için `MYSQL_USER`,
 | Berna | `users`, `ratings` |
 | Efe | `genres`, `tags` |
 
-`movie_genres` ve `watchlist_movies` ilişki tablolarıdır. Film listeleme sorgusu ilk JDBC örneğidir. MovieLens veri aktarımı, kalan CRUD işlemleri ve web arayüzü proje geliştikçe eklenecek.
+`movie_genres` ve `watchlist_movies` ilişki tablolarıdır. Film kataloğu başlangıçta iki örnek kayıt kullanır.
+
+## Film API’si
+
+- `GET /api/movies?q=Train&year=2024` adında Train geçen 2024 filmlerini listeler. Her iki filtre isteğe bağlıdır. Sonuçlar başlığa ve film kimliğine göre sıralanır. Varsayılan yanıt ilk 20 filmi dizi olarak verir.
+- `GET /api/movies?page=2` ile 20 filmlik sayfalar alınır. Yanıt `items`, `page`, `pageSize`, `total` ve `totalPages` alanlarını içerir. `q` ve `year` filtreleriyle kullanılabilir.
+- `GET /api/movies/{id}` tek film getirir.
+- `POST /api/movies` film ekler. `PUT /api/movies/{id}` kaydın tüm alanlarını günceller. Örnek JSON gövdesi:
+
+  ```json
+  {"title":"Örnek film","releaseYear":2024,"imdbId":null,"tmdbId":null}
+  ```
+
+- `DELETE /api/movies/{id}` başarılı olduğunda 204 döner. Puan, etiket veya izleme listesi bağlantısı varsa silme işlemi 409 döner.
 
 ## Ekip çalışması
 
@@ -49,3 +64,17 @@ Her üye bir özellik dalında çalışır ve değişikliğini pull request ile 
 - Overview sayfasında tablo sahiplerini işaretleyin. Her üye için ayrı bir sayfa açıp anahtarları, sütun tiplerini ve doğrulanmış CRUD durumlarını kaydedin. Raporu ve formdaki açıklamaları ekip üyeleri kendi cümleleriyle yazmalı.
 - Kaynak kodu, raporu, sunumu, doldurulmuş değerlendirme formunu ve GitHub bağlantısını tek ZIP paketine koyun. Bağımlılıkları ve derleme çıktılarını pakete dahil etmeyin.
 - Sunumda ER diyagramını, 3NF örneğini, tablo başına satır sayısını ve her üye için gerçek CRUD SQL'i ile bir JOIN, GROUP BY/HAVING veya alt sorgu örneğini gösterin. Canlı demoda arama, filtreleme, ekleme, güncelleme, silme ve bir doğrulama örneği gösterin.
+
+## MovieLens film aktarımı
+
+MySQL çalışırken proje kökünde Python 3 ile aşağıdaki komutları çalıştır. Betik Docker Compose üzerinden MySQL'e bağlanır.
+
+```sh
+mkdir -p target
+curl -fsSL https://files.grouplens.org/datasets/movielens/ml-latest-small.zip -o target/ml-latest-small.zip
+python3 scripts/import_movielens.py
+```
+
+[GroupLens MovieLens Latest Small](https://grouplens.org/datasets/movielens/latest/) arşivindeki `movies.csv` ve `links.csv` dosyaları film adına, yıla, IMDb ve TMDB numaralarına kaynak olur. Kullanım koşulları ve atıf bilgileri arşivdeki README dosyasındadır.
+
+Betik ilk çalıştırmada `movies.movielens_id` sütununu benzersiz olarak ekler. Tekrar çalıştırıldığında yalnızca eksik filmleri ekler. Yerel kayıtlar ve mevcut düzenlemeler korunur. Tür, puan ve etiket aktarırken CSV'deki `movieId` değerini `movies.movielens_id` ile eşleştirip ilişkilerde yerel `movie_id` değerini kullanın.

@@ -1,0 +1,65 @@
+<!-- Owner: Bahadır Kurt -->
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Film kataloğu · MovieLens</title>
+  <link rel="stylesheet" href="/movies.css">
+  <script src="/api.js" defer></script>
+  <script src="/movies.js" defer></script>
+  <script src="/watchlists.js" defer></script>
+</head>
+<body>
+  <header><div><strong>MovieLens</strong><nav><a href="/" aria-current="page">Filmler</a><a href="/watchlists.html">İzleme listelerim</a></nav><span>@bahadir_demo</span></div></header>
+  <main>
+    <section class="heading">
+      <h1>Film kataloğu</h1>
+      <button id="add">+ Film ekle</button>
+    </section>
+    <form id="search">
+      <input type="search" name="q" placeholder="Film adına göre ara" aria-label="Film adı">
+      <input type="number" name="year" min="1000" max="9999" placeholder="Yıl" aria-label="Yayın yılı">
+      <button>Ara</button>
+    </form>
+    <p role="status" id="status"></p>
+    <table>
+      <thead><tr><th>Film adı</th><th>Yıl</th><th>İşlemler</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+    <nav id="pagination" aria-label="Film sayfaları" hidden>
+      <button id="previous">← Önceki</button>
+      <span id="page-number"></span>
+      <button id="next">Sonraki →</button>
+    </nav>
+  </main>
+  <dialog aria-labelledby="heading">
+    <form id="editor">
+      <h2 id="heading"></h2>
+      <fieldset>
+        <label>Film adı<input name="title" required maxlength="255"></label>
+        <label>Yayın yılı<input name="releaseYear" type="number" min="1000" max="9999"></label>
+        <label>IMDb numarası<input name="imdbId" placeholder="tt0133093" pattern="(tt)?[0-9]{1,18}"></label>
+        <label>TMDB numarası<input name="tmdbId" type="number" min="1" max="9007199254740991"></label>
+      </fieldset>
+      <p role="alert" id="error"></p>
+      <footer>
+        <button type="button" class="plain" id="cancel">Kapat</button>
+        <button type="button" id="delete" class="danger">Sil</button>
+        <button id="save">Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="picker" aria-labelledby="picker-title">
+    <h2 id="picker-title">Listeye ekle</h2>
+    <p id="chosen-movie"></p>
+    <div id="choices"></div>
+    <form id="quick">
+      <label>Yeni liste adı<input name="title" maxlength="100" required placeholder="Örn. Hafta sonu"></label>
+      <button>Liste oluştur ve filmi ekle</button>
+    </form>
+    <p role="alert" class="alert"></p>
+    <footer><button class="plain" id="dismiss">Kapat</button></footer>
+  </dialog>
+</body>
+</html>
