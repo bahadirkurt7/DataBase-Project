@@ -30,6 +30,22 @@ Docker Desktop, `mounts denied` hatası verirse **Settings → Resources → Fil
 
 Docker dışında çalışan bir MySQL sunucusuna bağlanmak için `MYSQL_USER`, `MYSQL_PASSWORD` ve `MOVIELENS_DB_URL` ortam değişkenlerini ayarla ve şema dosyasını hedef veritabanına uygula.
 
+## İki örnek hesapla izleme listeleri
+
+İlk kurulumda iki örnek hesap otomatik eklenir. Mevcut bir veritabanında sadece kullanıcıları eklemek için proje kökünde şu komutu çalıştır:
+
+```sh
+sed -n '/^INSERT INTO users/,$p' db/02-sample-data.sql | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"'
+```
+
+1. Üst menüde `@bahadir_demo` ile bir özel liste ve bir herkese açık liste oluştur. Katalogdan listelerine film ekle.
+2. `@deniz_demo` hesabına geç. **Benim listelerim** yalnızca Deniz’in listelerini gösterir. **Diğer kullanıcıların açık listeleri** bölümünde Bahadır’ın herkese açık listesini açıp filmlerini görebilirsin.
+3. Bahadır’a dönüp listeyi özel yap. Deniz’e geçince liste artık görünmez. Ayrı oturumları aynı anda denemek için normal ve gizli pencere kullan.
+
+Bu seçim yalnızca yerel demo içindir. Şifre sorulmaz, aynı tarayıcı oturumundaki sekmeler seçimi paylaşır. `GET /api/demo-user` seçimi döndürür. `PUT /api/demo-user` yalnızca iki örnek kullanıcıdan birini kabul eder. Liste sahibi sunucu oturumundan belirlenir. `GET /api/watchlists?shared=true` diğer aktif kullanıcıların açık listelerini döndürür. Başkasının özel listesini okumak veya başkasının listesine yazmak 404 döndürür.
+
+Uygulama çalışırken `python3 scripts/check_watchlists.py` iki ayrı oturumda görünürlüğü ve yazma izinlerini sınar. Test, oluşturduğu geçici listeleri sonunda siler.
+
 ## Başlangıç şeması
 
 | Sorumlu | Ana tablolar |

@@ -95,3 +95,21 @@ label input[type=checkbox] { width: auto; accent-color: #086456; }
     #search select { flex: 1; }
     #search input[type=number] { max-width: 90px; }
 }
+
+.demo-user { margin: 0 0 0 auto; font-size: 13px; color: #cbe1e1; }
+.demo-user select {
+    margin-left: 6px;
+    padding: 8px;
+    font: inherit;
+    color: white;
+    background: #1b4149;
+    border: 1px solid #5c8686;
+    border-radius: 8px;
+}
+.list-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+.list-switch button { font-size: 14px; padding: 9px 12px; white-space: normal; }
+.list-switch button[aria-pressed=false] { background: white; color: #086456; border: 1px solid #b5c4c5; }
+@media (max-width: 500px) {
+    .demo-user { font-size: 12px; }
+    .demo-user select { display: block; margin: 4px 0 0; }
+}
