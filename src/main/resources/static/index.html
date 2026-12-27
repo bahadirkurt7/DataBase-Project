@@ -20,6 +20,7 @@
     <form id="search">
       <input type="search" name="q" placeholder="Film adına göre ara" aria-label="Film adı">
       <input type="number" name="year" min="1000" max="9999" placeholder="Yıl" aria-label="Yayın yılı">
+      <select name="genre" aria-label="Film türü"><option value="">Tüm türler</option></select>
       <button>Ara</button>
     </form>
     <p role="status" id="status"></p>
@@ -36,6 +37,11 @@
   <dialog aria-labelledby="heading">
     <form id="editor">
       <h2 id="heading"></h2>
+      <section id="community" aria-live="polite" hidden>
+        <p id="score"></p>
+        <div id="genres"></div>
+        <div id="tags"></div>
+      </section>
       <fieldset>
         <label>Film adı<input name="title" required maxlength="255"></label>
         <label>Yayın yılı<input name="releaseYear" type="number" min="1000" max="9999"></label>
