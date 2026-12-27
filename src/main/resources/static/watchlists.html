@@ -10,12 +10,18 @@
   <script src="/watchlists.js" defer></script>
 </head>
 <body>
-  <header><div><strong>MovieLens</strong><nav><a href="/">Filmler</a><a href="/watchlists.html" aria-current="page">İzleme listelerim</a></nav><span>@bahadir_demo</span></div></header>
+  <header><div><strong>MovieLens</strong><nav><a href="/">Filmler</a><a href="/watchlists.html" aria-current="page">İzleme listelerim</a></nav><label class="demo-user">Örnek hesap
+    <select id="demo-user" disabled aria-label="Örnek hesap"><option>Yükleniyor…</option></select>
+  </label></div></header>
   <main>
     <section class="heading">
       <h1>İzleme listelerim</h1>
       <button id="new-list">+ Yeni liste</button>
     </section>
+    <div class="list-switch" role="group" aria-label="Liste görünümü">
+      <button id="mine" aria-pressed="true">Benim listelerim</button>
+      <button id="shared" aria-pressed="false">Diğer kullanıcıların açık listeleri</button>
+    </div>
     <p role="status" id="list-status"></p>
     <div id="lists"></div>
   </main>

@@ -87,6 +87,23 @@ if (listEditor) {
     const modal = listEditor.closest('dialog');
     const container = document.querySelector('#lists');
     const notice = document.querySelector('#list-status');
+    const mine = document.querySelector('#mine');
+    const shared = document.querySelector('#shared');
+    const newList = document.querySelector('#new-list');
+    let showingShared = false;
+    let listVersion = 0;
+
+    function switchView(publicView) {
+        showingShared = publicView;
+        newList.hidden = publicView;
+        mine.setAttribute('aria-pressed', String(!publicView));
+        shared.setAttribute('aria-pressed', String(publicView));
+        document.querySelector('h1').textContent = publicView ? 'Herkese açık listeler' : 'İzleme listelerim';
+        loadLists();
+    }
+
+    mine.onclick = () => switchView(false);
+    shared.onclick = () => switchView(true);
 
     function editList(list) {
         document.querySelector('#list-heading').textContent = list ? 'Listeyi düzenle' : 'Yeni liste';
@@ -129,6 +146,9 @@ if (listEditor) {
                 const line = document.createElement('div');
                 const name = document.createElement('span');
                 name.textContent = movie.title + (movie.releaseYear ? ' (' + movie.releaseYear + ')' : '');
+                line.append(name);
+                content.append(line);
+                if (showingShared) continue;
                 const removeMovie = action('Listeden çıkar', async () => {
                     removeMovie.disabled = true;
                     try {
@@ -139,9 +159,9 @@ if (listEditor) {
                         removeMovie.disabled = false;
                     }
                 });
-                line.append(name, removeMovie);
-                content.append(line);
+                line.append(removeMovie);
             }
+            if (showingShared) return;
             const link = document.createElement('a');
             link.href = '/';
             link.textContent = '+ Katalogdan film ekle';
@@ -152,11 +172,14 @@ if (listEditor) {
     }
 
     async function loadLists(selectedId) {
+        const current = ++listVersion;
+        container.replaceChildren();
         notice.textContent = 'Listeler yükleniyor…';
         try {
-            const lists = await listRequest();
-            container.replaceChildren();
-            notice.textContent = lists.length ? lists.length + ' liste' : 'İlk listen için “+ Yeni liste”ye tıkla.';
+            const lists = await listRequest(showingShared ? '?shared=true' : '');
+            if (current !== listVersion) return;
+            notice.textContent = lists.length ? lists.length + ' liste' : showingShared
+                ? 'Diğer kullanıcılar henüz liste paylaşmadı.' : 'İlk listen için “+ Yeni liste”ye tıkla.';
             for (const list of lists) {
                 const section = document.createElement('section');
                 const bar = document.createElement('div');
@@ -171,8 +194,13 @@ if (listEditor) {
                 toggle.setAttribute('aria-expanded', 'false');
                 const info = document.createElement('span');
                 info.textContent = list.movieCount + ' film · ' + (list.isPublic ? 'Herkese açık' : 'Özel');
-                bar.append(toggle, info, action('Düzenle', () => editList(list)),
-                    action('Sil', () => deleteList(list), 'danger'));
+                bar.append(toggle, info);
+                if (showingShared) {
+                    info.textContent = '@' + list.owner + ' · ' + list.movieCount + ' film';
+                } else {
+                    bar.append(action('Düzenle', () => editList(list)),
+                        action('Sil', () => deleteList(list), 'danger'));
+                }
                 section.append(bar);
                 if (list.description) {
                     const description = document.createElement('p');
@@ -184,11 +212,11 @@ if (listEditor) {
                 if (selectedId === list.id) toggle.click();
             }
         } catch (error) {
-            notice.textContent = error.message;
+            if (current === listVersion) notice.textContent = error.message;
         }
     }
 
-    document.querySelector('#new-list').onclick = () => editList();
+    newList.onclick = () => editList();
     document.querySelector('#close-list').onclick = () => modal.close();
     loadLists();
 }
