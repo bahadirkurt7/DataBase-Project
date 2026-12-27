@@ -1,4 +1,4 @@
-// Owner: TODO (team member responsible for this file)
+// Owner: Bahadır Kurt
 package com.movielens.project;
 
 import org.springframework.boot.SpringApplication;

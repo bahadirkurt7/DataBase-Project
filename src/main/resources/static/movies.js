@@ -51,13 +51,98 @@ async function loadCommunity(id, current) {
     }
 }
 
+const ratingForm = document.querySelector('#my-rating');
+const ratingFields = ratingForm.querySelector('fieldset');
+const ratingStatus = document.querySelector('#rating-status');
+const unrate = document.querySelector('#unrate');
+const rate = document.querySelector('#rate');
+
+for (let half = 1; half <= 10; half++) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'score';
+    radio.value = half / 2;
+    radio.required = true;
+    const value = document.createElement('span');
+    value.textContent = (half / 2).toLocaleString('tr-TR');
+    label.append(radio, value);
+    ratingForm.querySelector('.scores').append(label);
+}
+
+function renderRating(data) {
+    const saved = data.score != null;
+    ratingForm.reset();
+    if (saved) ratingForm.elements.score.value = String(data.score);
+    ratingForm.elements.review.value = data.review ?? '';
+    ratingForm.elements.spoilers.checked = data.spoilers;
+    rate.textContent = saved ? 'Puanı güncelle' : 'Puan ver';
+    unrate.hidden = !saved;
+    ratingFields.disabled = false;
+}
+
+async function loadRating(id, current) {
+    ratingForm.reset();
+    ratingFields.disabled = true;
+    ratingStatus.textContent = 'Puanın yükleniyor…';
+    try {
+        const rating = await request('movies/' + id + '/rating');
+        if (current !== detailRequest) return;
+        renderRating(rating);
+        ratingStatus.textContent = '';
+    } catch (error) {
+        if (current === detailRequest) ratingStatus.textContent = error.message;
+    }
+}
+
+async function changeRating(method, data) {
+    const current = detailRequest;
+    ratingFields.disabled = true;
+    ratingStatus.textContent = 'Kaydediliyor…';
+    try {
+        await request('movies/' + movieId + '/rating', method, data);
+        if (current !== detailRequest) return;
+        renderRating(data ?? {score: null, spoilers: false});
+        ratingStatus.textContent = data ? 'Puanın kaydedildi.' : 'Puanın ve yorumun silindi.';
+        await loadCommunity(movieId, current);
+    } catch (error) {
+        if (current === detailRequest) ratingStatus.textContent = error.message;
+    } finally {
+        if (current === detailRequest) ratingFields.disabled = false;
+    }
+}
+
+ratingForm.onsubmit = event => {
+    event.preventDefault();
+    const review = ratingForm.elements.review.value.trim();
+    changeRating('PUT', {
+        score: Number(ratingForm.elements.score.value),
+        review,
+        spoilers: ratingForm.elements.spoilers.checked && !!review
+    });
+};
+unrate.onclick = () => {
+    if (confirm('Puanın ve varsa yorumun silinsin mi?')) changeRating('DELETE');
+};
+
 function showMovie(movie, readOnly) {
     community.hidden = !readOnly;
     const current = ++detailRequest;
-    if (readOnly) loadCommunity(movie.id, current);
+    ratingForm.hidden = !readOnly;
+    fields.hidden = readOnly;
+    const identifiers = document.querySelector('#movie-links');
+    identifiers.textContent = [
+        movie?.imdbId && 'IMDb: ' + movie.imdbId,
+        movie?.tmdbId && 'TMDB: ' + movie.tmdbId
+    ].filter(Boolean).join(' · ');
+    identifiers.hidden = !readOnly || !identifiers.textContent;
+    if (readOnly) {
+        loadCommunity(movie.id, current);
+        loadRating(movie.id, current);
+    }
     movieId = movie?.id;
     document.querySelector('#heading').textContent = readOnly
-        ? 'Film detayları' : movie ? 'Filmi düzenle' : 'Film ekle';
+        ? movie.title + (movie.releaseYear ? ' (' + movie.releaseYear + ')' : '') : movie ? 'Filmi düzenle' : 'Film ekle';
     fields.disabled = readOnly;
     for (const input of fields.querySelectorAll('input')) {
         input.value = movie?.[input.name] ?? '';
@@ -66,6 +151,7 @@ function showMovie(movie, readOnly) {
     save.hidden = readOnly;
     errorText.textContent = '';
     dialog.showModal();
+    dialog.scrollTop = 0;
 }
 
 async function loadMovies(targetPage = page) {

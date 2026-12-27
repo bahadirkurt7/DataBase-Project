@@ -1,4 +1,4 @@
-<!-- Owner: TODO (team member responsible for this file) -->
+<!-- Owner: Bahadır Kurt -->
 # MovieLens Database Project
 
 CEN 317E Database Systems dönem projesi. Uygulamanın web katmanı Spring Boot, veritabanı MySQL 8.4. SQL sorguları MySQL Connector/J üzerinden `java.sql` ile çalışır.
@@ -183,3 +183,13 @@ docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --default-
 [Demo sorgularında](scripts/demo.sql) ilk sonuç katalogdaki film adı aramasına, ikincisi listeyi açtığında gördüğün filmlere, üçüncüsü liste başlığının yanındaki film sayısına karşılık gelir. Boş listede `LEFT JOIN` listeyi korur, `COUNT(wm.movie_id)` yalnızca dolu film kimliklerini sayar.
 
 Örneğin `watchlist_movies` için film adı yalnızca `movie_id` değerine, liste başlığı yalnızca `watchlist_id` değerine bağlıdır. İkisini de ilişki tablosuna kopyalamak bileşik anahtarın bir parçasına bağımlılık yaratır. Bu nedenle adları kendi tablolarında tutuyoruz. İlişki tablosundaki `added_at` ise belirli bir filmin belirli bir listeye ne zaman eklendiğini ifade eder.
+
+## Kişisel film puanları
+
+Film adına tıklayıp 0,5–5 aralığında yarım puan adımlarıyla oy verebilirsin. Yorum ve spoiler işareti seçime bağlıdır. Puan ile yorum aynı kayıtta tutulur ve birlikte silinir. Kişisel yorum yalnızca seçili örnek hesabın detay formunda görünür. Örnek hesaplar arasında parola olmadan geçiş yapılabilir.
+
+- `GET /api/movies/{id}/rating` seçili hesabın puanını getirir. Puanı yoksa `score` alanı `null` döner.
+- `PUT /api/movies/{id}/rating` yeni puanı ekler veya var olan puanı günceller. Örnek gövde: `{"score":4.5,"review":"Müzikleri çok iyi.","spoilers":false}`.
+- `DELETE /api/movies/{id}/rating` yalnızca seçili hesabın oyunu ve yorumunu kaldırır.
+
+Uygulama çalışırken `python3 -B scripts/check_ratings.py` iki oturumla puan doğrulamasını, kayıt işlemlerini, oy sayısını ve ortalamayı kontrol eder. Test kendi geçici filmini ve puanlarını temizler.

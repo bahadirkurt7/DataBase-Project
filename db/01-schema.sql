@@ -1,4 +1,4 @@
--- Owner: TODO (team member responsible for this file)
+-- Owner: Bahadır Kurt
 CREATE TABLE movies (
     movie_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     movielens_id BIGINT UNSIGNED UNIQUE,

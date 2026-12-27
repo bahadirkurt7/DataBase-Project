@@ -37,13 +37,29 @@
     </nav>
   </main>
   <dialog aria-labelledby="heading">
+    <h2 id="heading"></h2>
+    <p id="movie-links" hidden></p>
+    <section id="community" aria-live="polite" hidden>
+      <p id="score"></p>
+      <div id="genres"></div>
+      <div id="tags"></div>
+    </section>
+    <form id="my-rating" hidden>
+      <fieldset disabled>
+        <legend>Puanım</legend>
+        <div class="scores"></div>
+        <label>Yorumum <small>(isteğe bağlı)</small>
+          <textarea name="review" rows="2" maxlength="2000"></textarea>
+        </label>
+        <label><input type="checkbox" name="spoilers"> Yorumum spoiler içeriyor</label>
+        <div class="rating-actions">
+          <button type="submit" id="rate">Puan ver</button>
+          <button type="button" class="plain" id="unrate" hidden>Puanı sil</button>
+        </div>
+      </fieldset>
+      <p role="status" id="rating-status"></p>
+    </form>
     <form id="editor">
-      <h2 id="heading"></h2>
-      <section id="community" aria-live="polite" hidden>
-        <p id="score"></p>
-        <div id="genres"></div>
-        <div id="tags"></div>
-      </section>
       <fieldset>
         <label>Film adı<input name="title" required maxlength="255"></label>
         <label>Yayın yılı<input name="releaseYear" type="number" min="1000" max="9999"></label>
