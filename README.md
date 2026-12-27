@@ -104,3 +104,82 @@ Aynı arşivi tekrar yükleyince mevcut kayıtlar korunur. Eksik kayıtlar tekra
 - `GET /api/movies/genres` etkin türleri döndürür.
 - `GET /api/movies?page=1&genre=Comedy&year=1995&q=the` tür, yıl ve ad filtrelerini birlikte uygular.
 - `GET /api/movies/{id}/community` yerel film kimliğine göre ortalama puanı, oy sayısını, türleri ve etiketleri getirir. Puan yoksa `average` değeri `null`, `votes` değeri sıfırdır.
+
+## Veritabanı kontrolleri
+
+Proje kökünde MySQL çalışırken aşağıdaki komutla sekiz tablonun güncel kayıt sayılarını, indekslenmemiş sütunları ve anahtar ilişkilerini inceleyebilirsin. Sorgu sonuçları yerel veritabanından gelir.
+
+```sh
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --default-character-set=utf8mb4 -u "$MYSQL_USER" "$MYSQL_DATABASE"' < scripts/database_checks.sql
+```
+
+İkinci sonuç kümesi indeksli sütunları dışarıda bırakır. Örneğin benzersiz kullanıcı adı bu sayıma girmez. Zaman damgaları dahil ve hariç iki ayrı sayı gösterilir. Bu teknik sayım, öğretim ekibinin notlandırma kararından bağımsızdır.
+
+### Tablo ilişkileri
+
+```mermaid
+erDiagram
+    users ||--o{ watchlists : owns
+    watchlists ||--o{ watchlist_movies : contains
+    movies ||--o{ watchlist_movies : appears_in
+    movies ||--o{ movie_genres : classified_as
+    genres ||--o{ movie_genres : groups
+    users ||--o{ ratings : rates
+    movies ||--o{ ratings : receives
+    users ||--o{ tags : writes
+    movies ||--o{ tags : receives
+
+    users {
+        bigint user_id PK
+        varchar username UK
+    }
+    watchlists {
+        bigint watchlist_id PK
+        bigint user_id FK
+        varchar title
+        boolean is_public
+    }
+    watchlist_movies {
+        bigint watchlist_id PK,FK
+        bigint movie_id PK,FK
+        timestamp added_at
+    }
+    movies {
+        bigint movie_id PK
+        varchar title
+        smallint release_year
+    }
+    genres {
+        bigint genre_id PK
+        varchar name UK
+    }
+    movie_genres {
+        bigint movie_id PK,FK
+        bigint genre_id PK,FK
+    }
+    ratings {
+        bigint user_id PK,FK
+        bigint movie_id PK,FK
+        decimal score
+    }
+    tags {
+        bigint tag_id PK
+        bigint user_id FK
+        bigint movie_id FK
+        varchar tag_text
+    }
+```
+
+Diyagram anahtarları ve seçili sütunları gösterir. Tüm alanlar ve silme kuralları için [şemaya](db/01-schema.sql) bak.
+
+### Sorguları arayüzle karşılaştırma
+
+Temiz kurulumda izleme listeleri boştur. MovieLens aktarımından sonra örnek hesapla bir liste oluştur ve katalogdan bir film ekle. Film sayısının sıfır olduğu durumu görmek için ikinci bir listeyi boş bırak.
+
+```sh
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --default-character-set=utf8mb4 -u "$MYSQL_USER" "$MYSQL_DATABASE"' < scripts/demo.sql
+```
+
+[Demo sorgularında](scripts/demo.sql) ilk sonuç katalogdaki film adı aramasına, ikincisi listeyi açtığında gördüğün filmlere, üçüncüsü liste başlığının yanındaki film sayısına karşılık gelir. Boş listede `LEFT JOIN` listeyi korur, `COUNT(wm.movie_id)` yalnızca dolu film kimliklerini sayar.
+
+Örneğin `watchlist_movies` için film adı yalnızca `movie_id` değerine, liste başlığı yalnızca `watchlist_id` değerine bağlıdır. İkisini de ilişki tablosuna kopyalamak bileşik anahtarın bir parçasına bağımlılık yaratır. Bu nedenle adları kendi tablolarında tutuyoruz. İlişki tablosundaki `added_at` ise belirli bir filmin belirli bir listeye ne zaman eklendiğini ifade eder.
