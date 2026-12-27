@@ -1,0 +1,65 @@
+<!-- Owner: Bahadır Kurt -->
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hesabım · MovieLens</title>
+  <link rel="stylesheet" href="/movies.css">
+  <link rel="stylesheet" href="/profile.css">
+  <script src="/api.js" defer></script>
+  <script src="/profile.js" defer></script>
+</head>
+<body>
+  <header><div><strong>MovieLens</strong>
+    <nav><a href="/">Filmler</a><a href="/watchlists.html">İzleme listelerim</a><a href="/profile.html" aria-current="page">Hesabım</a></nav>
+    <label class="demo-user">Örnek hesap
+      <select id="demo-user" disabled aria-label="Örnek hesap"><option>Yükleniyor…</option></select>
+    </label>
+  </div></header>
+  <main>
+    <h1>Hesabım</h1>
+    <p id="feedback" role="status">Hesap yükleniyor…</p>
+    <div id="profile-layout" hidden>
+      <section class="identity">
+        <div id="initial" aria-hidden="true"></div>
+        <h2 id="name"></h2>
+        <p id="handle"></p>
+        <p id="about"></p>
+        <a href="/watchlists.html">İzleme listelerim →</a>
+        <p id="demo-note" hidden>Bu örnek hesap ortak kullanılır. Kendi puanların ve özel listelerin için kişisel hesap oluştur.</p>
+        <button type="button" id="logout" hidden>Çıkış yap</button>
+      </section>
+      <section id="access" hidden>
+        <div class="modes" role="group" aria-label="Hesap işlemi">
+          <button id="register" aria-pressed="true">Hesap oluştur</button>
+          <button id="login" aria-pressed="false">Giriş yap</button>
+        </div>
+        <form id="credentials">
+          <label>Kullanıcı adı<input name="username" minlength="3" maxlength="50" required pattern="[a-zA-Z0-9_]{3,50}" autocomplete="username" aria-describedby="name-help"></label>
+          <p id="name-help">3–50 karakter. İngilizce harf, rakam ve alt çizgi kullanabilirsin.</p>
+          <label id="registration-name">Görünen ad (isteğe bağlı)<input name="displayName" maxlength="100" autocomplete="nickname"></label>
+          <label>Şifre<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="En az 8 karakter"></label>
+          <button id="submit-account">Hesap oluştur</button>
+        </form>
+      </section>
+      <section id="settings" hidden>
+        <h2>Profili düzenle</h2>
+        <form id="edit-profile">
+          <label>Görünen ad<input name="displayName" maxlength="100" autocomplete="nickname"></label>
+          <label>Hakkımda<textarea rows="4" name="bio" maxlength="500" placeholder="Sevdiğin filmler ve türler…"></textarea></label>
+          <button>Değişiklikleri kaydet</button>
+        </form>
+        <details>
+          <summary>Hesabımı sil</summary>
+          <p>Silme işlemi geri alınamaz. Puan, etiket veya izleme listesi bağlıysa önce bu kayıtları kaldırmalısın.</p>
+          <form id="delete-profile">
+            <label>Onay için şifren<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+            <button class="danger">Hesabı kalıcı olarak sil</button>
+          </form>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
