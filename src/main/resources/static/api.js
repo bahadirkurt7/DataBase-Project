@@ -1,7 +1,7 @@
 // Owner: Bahadır Kurt
 async function request(path, method = 'GET', data) {
     const headers = { 'Content-Type': 'application/json' };
-    if (path.startsWith('watchlists') || path.endsWith('/rating')) {
+    if (path === 'users/me' || path.startsWith('watchlists') || path.endsWith('/rating')) {
         await accountReady;
         if (!displayedUser) throw new Error('Hesap bilgisi alınamadı. Sayfayı yenileyin.');
         headers['X-Demo-User'] = displayedUser;
@@ -12,6 +12,11 @@ async function request(path, method = 'GET', data) {
         body: JSON.stringify(data)
     });
     if (response.status === 204) return;
+    if (response.status === 401) {
+        if (path === 'users/login') throw new Error('Kullanıcı adı veya şifre hatalı.');
+        if (method === 'DELETE' && path === 'users/me') throw new Error('Şifre doğrulanamadı.');
+        throw new Error('Oturum sona erdi. Sayfayı yenileyin.');
+    }
     if (response.status === 409 && headers['X-Demo-User']) {
         const state = await request('demo-user');
         if (state.username !== displayedUser) {
@@ -35,8 +40,16 @@ async function initDemoUser() {
         const state = await request('demo-user');
         displayedUser = state.username;
         account.replaceChildren(...state.accounts.map(name => new Option('@' + name, name)));
-        account.value = displayedUser;
-        account.disabled = false;
+        if (!state.accounts.includes(displayedUser)) {
+            const badge = document.createElement('a');
+            badge.href = '/profile.html';
+            badge.className = 'demo-user';
+            badge.textContent = '@' + displayedUser;
+            account.closest('label').replaceWith(badge);
+        } else {
+            account.value = displayedUser;
+            account.disabled = false;
+        }
     } catch {
         account.options[0].text = 'Hesap alınamadı';
     }

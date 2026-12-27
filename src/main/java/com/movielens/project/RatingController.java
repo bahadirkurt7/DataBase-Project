@@ -1,7 +1,6 @@
 // Owner: Bahadır Kurt
 package com.movielens.project;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -12,26 +11,28 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/movies/{movieId}/rating")
 class RatingController {
     private final RatingRepository ratings;
+    private final CurrentUser current;
 
-    RatingController(RatingRepository ratings) {
+    RatingController(RatingRepository ratings, CurrentUser current) {
+        this.current = current;
         this.ratings = ratings;
     }
 
     @GetMapping
-    MovieRating get(@PathVariable long movieId, HttpServletRequest request) throws SQLException {
-        return ratings.find(movieId, DemoUserController.viewer(request));
+    MovieRating get(@PathVariable long movieId) throws SQLException {
+        return ratings.find(movieId, current.viewer());
     }
 
     @PutMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void save(@PathVariable long movieId, @RequestBody MovieRating input, HttpServletRequest request) throws SQLException {
-        ratings.save(movieId, DemoUserController.viewer(request), input.validated());
+    void save(@PathVariable long movieId, @RequestBody MovieRating input) throws SQLException {
+        ratings.save(movieId, current.viewer(), input.validated());
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@PathVariable long movieId, HttpServletRequest request) throws SQLException {
-        if (!ratings.delete(movieId, DemoUserController.viewer(request))) {
+    void delete(@PathVariable long movieId) throws SQLException {
+        if (!ratings.delete(movieId, current.viewer())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
     }

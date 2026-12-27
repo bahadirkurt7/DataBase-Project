@@ -24,6 +24,7 @@ CREATE TABLE users (
     user_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     movielens_id BIGINT UNSIGNED UNIQUE,
     username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NULL,
     display_name VARCHAR(100),
     bio VARCHAR(500),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,

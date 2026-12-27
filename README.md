@@ -30,6 +30,18 @@ Docker Desktop, `mounts denied` hatası verirse **Settings → Resources → Fil
 
 Docker dışında çalışan bir MySQL sunucusuna bağlanmak için `MYSQL_USER`, `MYSQL_PASSWORD` ve `MOVIELENS_DB_URL` ortam değişkenlerini ayarla ve şema dosyasını hedef veritabanına uygula.
 
+## Kişisel hesaplar
+
+Yeni kurulumda şifre sütunu şemaya dahildir. Eski MySQL biriminde uygulamayı başlatmadan önce proje kökünde şu komutu çalıştır. Komut eksik sütunu ekler ve mevcut kullanıcıları korur.
+
+```sh
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"' < db/migrations/01-user-password.sql
+```
+
+[Hesabım](http://127.0.0.1:8080/profile.html) sayfasında kullanıcı adı ve şifreyle kayıt olabilir, giriş yapabilir, görünen adını ve biyografini değiştirebilirsin. Şifreler PBKDF2 ile özetlenir. Hesap silme için şifre gerekir. Bağlı puan, etiket veya izleme listesi varsa veritabanı silmeyi engeller. Çıkış sonrası uygulama varsayılan örnek hesaba döner.
+
+Örnek hesaplar ortak kullanılır ve profilleri değiştirilemez. MovieLens arşivinden alınan anonim kullanıcılar oturum açamaz. Uygulama açıkken `python3 -B scripts/check_users.py` ile iki bağımsız oturumda geçici bir profil üzerinden hesap işlemlerini test edebilirsin.
+
 ## İki örnek hesapla izleme listeleri
 
 İlk kurulumda iki örnek hesap otomatik eklenir. Mevcut bir veritabanında sadece kullanıcıları eklemek için proje kökünde şu komutu çalıştır:
