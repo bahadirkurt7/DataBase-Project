@@ -1,4 +1,4 @@
-<!-- Owner: TODO (team member responsible for this file) -->
+<!-- Owner: Bahadır Kurt -->
 # MovieLens Database Project
 
 CEN 317E Database Systems dönem projesi. Uygulamanın web katmanı Spring Boot, veritabanı MySQL 8.4. SQL sorguları MySQL Connector/J üzerinden `java.sql` ile çalışır.
