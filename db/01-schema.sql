@@ -1,6 +1,7 @@
 -- Owner: TODO (team member responsible for this file)
 CREATE TABLE movies (
     movie_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    movielens_id BIGINT UNSIGNED UNIQUE,
     title VARCHAR(255) NOT NULL,
     release_year SMALLINT UNSIGNED,
     imdb_id VARCHAR(20),
@@ -21,6 +22,7 @@ CREATE TABLE genres (
 
 CREATE TABLE users (
     user_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    movielens_id BIGINT UNSIGNED UNIQUE,
     username VARCHAR(50) NOT NULL UNIQUE,
     display_name VARCHAR(100),
     bio VARCHAR(500),

@@ -22,16 +22,28 @@ class MovieController {
 
     @GetMapping
     List<MovieRepository.Movie> listMovies(@RequestParam(defaultValue = "") String q,
-                                            @RequestParam(required = false) Integer year) throws SQLException {
-        return movies.listMovies(q.strip(), year, 1).items();
+                                            @RequestParam(required = false) Integer year,
+                                            @RequestParam(defaultValue = "") String genre) throws SQLException {
+        return movies.listMovies(q.strip(), year, genre.strip(), 1).items();
     }
 
     @GetMapping(params = "page")
     MovieRepository.MoviePage page(@RequestParam(defaultValue = "") String q,
                                    @RequestParam(required = false) Integer year,
+                                   @RequestParam(defaultValue = "") String genre,
                                    @RequestParam long page) throws SQLException {
         if (page < 1) throw new IllegalArgumentException("Sayfa numarası pozitif olmalı.");
-        return movies.listMovies(q.strip(), year, page);
+        return movies.listMovies(q.strip(), year, genre.strip(), page);
+    }
+
+    @GetMapping("/genres")
+    List<String> genres() throws SQLException {
+        return movies.activeGenres();
+    }
+
+    @GetMapping("/{id}/community")
+    MovieRepository.Community community(@PathVariable long id) throws SQLException {
+        return movies.community(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @GetMapping("/{id}")

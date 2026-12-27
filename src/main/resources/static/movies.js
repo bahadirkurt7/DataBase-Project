@@ -16,7 +16,45 @@ const next = document.querySelector('#next');
 let page = 1;
 let filters = new URLSearchParams();
 
+const community = document.querySelector('#community');
+const score = document.querySelector('#score');
+let detailRequest = 0;
+
+function showLabels(container, label, values) {
+    container.replaceChildren();
+    if (!values.length) return;
+    const heading = document.createElement('b');
+    heading.textContent = label;
+    container.append(heading);
+    for (const value of values) {
+        const chip = document.createElement('span');
+        chip.textContent = value;
+        container.append(chip);
+    }
+}
+
+async function loadCommunity(id, current) {
+    score.textContent = 'Puan ve tür bilgileri yükleniyor…';
+    document.querySelector('#genres').replaceChildren();
+    document.querySelector('#tags').replaceChildren();
+    try {
+        const data = await request('movies/' + id + '/community');
+        if (current !== detailRequest) return;
+        score.textContent = data.votes
+            ? data.average.toLocaleString('tr-TR', {minimumFractionDigits: 2}) + ' / 5 · '
+                + data.votes.toLocaleString('tr-TR') + ' oy'
+            : 'Henüz puan verilmedi.';
+        showLabels(document.querySelector('#genres'), 'Türler', data.genres);
+        showLabels(document.querySelector('#tags'), 'Etiketler', data.tags);
+    } catch {
+        if (current === detailRequest) score.textContent = 'Puan, tür ve etiket bilgileri alınamadı.';
+    }
+}
+
 function showMovie(movie, readOnly) {
+    community.hidden = !readOnly;
+    const current = ++detailRequest;
+    if (readOnly) loadCommunity(movie.id, current);
     movieId = movie?.id;
     document.querySelector('#heading').textContent = readOnly
         ? 'Film detayları' : movie ? 'Filmi düzenle' : 'Film ekle';
@@ -118,4 +156,11 @@ search.onsubmit = event => {
 };
 search.onreset = () => setTimeout(applySearch);
 search.elements.q.onsearch = applySearch;
+search.elements.genre.onchange = () => search.requestSubmit();
+request('movies/genres').then(names => {
+    for (const name of names) search.elements.genre.add(new Option(name, name));
+}).catch(() => {
+    search.elements.genre.disabled = true;
+    search.elements.genre.options[0].text = 'Türler alınamadı';
+});
 applySearch();

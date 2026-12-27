@@ -20,26 +20,33 @@ def mysql(sql):
                           stdout=subprocess.PIPE, check=True).stdout.strip()
 
 
-def records(archive, name):
+def read_csv(archive, name):
     with archive.open("ml-latest-small/" + name) as source:
-        reader = csv.DictReader(io.TextIOWrapper(source, encoding="utf-8-sig"))
-        result = {}
-        for row in reader:
-            key = int(row["movieId"])
-            if key <= 0 or key in result:
-                raise ValueError(f"Invalid or repeated movieId in {name}: {key}")
-            result[key] = row
-        return result
+        yield from csv.DictReader(io.TextIOWrapper(source, encoding="utf-8-sig"))
 
 
-def values(path):
-    with ZipFile(path) as archive:
-        movies = records(archive, "movies.csv")
-        links = records(archive, "links.csv")
+def records(archive, name):
+    result = {}
+    for row in read_csv(archive, name):
+        key = int(row["movieId"])
+        if key <= 0 or key in result:
+            raise ValueError(f"Invalid or repeated movieId in {name}: {key}")
+        result[key] = row
+    return result
+
+
+def literal(value):
+    return f"X'{value.encode().hex()}'"
+
+
+def values(archive):
+    movies = records(archive, "movies.csv")
+    links = records(archive, "links.csv")
     if not movies or movies.keys() != links.keys():
         raise ValueError("movies.csv and links.csv must have matching movie IDs")
 
     rows = []
+    genres = []
     for key, movie in movies.items():
         title = movie["title"].strip()
         year = "NULL"
@@ -51,43 +58,81 @@ def values(path):
         tmdb = links[key]["tmdbId"]
         if not title or len(title) > 255 or not re.fullmatch("[0-9]{1,18}", imdb):
             raise ValueError(f"Invalid movie metadata for {key}")
+        for name in movie["genres"].split("|"):
+            if name and name != "(no genres listed)":
+                genres.append(f"({key},{literal(name)})")
         # Hex literals preserve UTF-8 titles and leading zeros without SQL quoting.
-        rows.append(f"({key},X'{title.encode().hex()}',{year},X'{imdb.encode().hex()}',{int(tmdb) if tmdb else 'NULL'})")
+        rows.append(f"({key},{literal(title)},{year},{literal(imdb)},{int(tmdb) if tmdb else 'NULL'})")
+    return rows, genres, movies.keys()
+
+
+def activity(archive, name, movie_ids, users):
+    rows = []
+    for row in read_csv(archive, name):
+        user = int(row["userId"])
+        movie = int(row["movieId"])
+        timestamp = int(row["timestamp"])
+        if user <= 0 or movie not in movie_ids or timestamp <= 0:
+            raise ValueError(f"Invalid reference or timestamp in {name}")
+        users.add(user)
+        if name == "ratings.csv":
+            value = row["rating"]
+            if not re.fullmatch(r"[0-5][.][05]", value) or not 0.5 <= float(value) <= 5:
+                raise ValueError(f"Invalid score: {value}")
+        else:
+            tag = row["tag"].strip()
+            if not tag or len(tag) > 255:
+                raise ValueError("Invalid tag")
+            value = literal(tag)
+        rows.append(f"({user},{movie},{value},{timestamp})")
     return rows
 
 
 def load(path):
-    rows = values(path)
-    column = mysql("""
-        SELECT COUNT(*) FROM information_schema.columns
-        WHERE table_schema = DATABASE() AND table_name = 'movies' AND column_name = 'movielens_id';
-    """)
-    if column == "0":
-        mysql("ALTER TABLE movies ADD COLUMN movielens_id BIGINT UNSIGNED UNIQUE;")
+    users = set()
+    with ZipFile(path) as archive:
+        movies, genres, movie_ids = values(archive)
+        ratings = activity(archive, "ratings.csv", movie_ids, users)
+        tags = activity(archive, "tags.csv", movie_ids, users)
+
+    for table in ("movies", "users"):
+        column = mysql(f"""
+            SELECT COUNT(*) FROM information_schema.columns
+            WHERE table_schema = DATABASE() AND table_name = '{table}' AND column_name = 'movielens_id';
+        """)
+        if column == "0":
+            mysql(f"ALTER TABLE {table} ADD COLUMN movielens_id BIGINT UNSIGNED UNIQUE;")
 
     commands = ["""
+        SET time_zone = '+00:00';
         CREATE TEMPORARY TABLE source_movies (
             movielens_id BIGINT UNSIGNED PRIMARY KEY,
             title VARCHAR(255), release_year SMALLINT UNSIGNED,
             imdb_id VARCHAR(20), tmdb_id BIGINT UNSIGNED
         ) CHARACTER SET utf8mb4;
+        CREATE TEMPORARY TABLE source_users (uid BIGINT UNSIGNED PRIMARY KEY);
+        CREATE TEMPORARY TABLE source_genres (mid BIGINT UNSIGNED, name VARCHAR(80)) CHARACTER SET utf8mb4;
+        CREATE TEMPORARY TABLE source_ratings (
+            uid BIGINT UNSIGNED, mid BIGINT UNSIGNED, score DECIMAL(2,1), rated BIGINT,
+            PRIMARY KEY (uid,mid)
+        );
+        CREATE TEMPORARY TABLE source_tags (
+            uid BIGINT UNSIGNED, mid BIGINT UNSIGNED, tag VARCHAR(255), added BIGINT
+        ) CHARACTER SET utf8mb4;
         START TRANSACTION;
     """]
-    for start in range(0, len(rows), 500):
-        commands.append("INSERT INTO source_movies VALUES " + ",".join(rows[start:start+500]) + ";")
-    commands.append("""
-        INSERT INTO movies (movielens_id, title, release_year, imdb_id, tmdb_id)
-        SELECT s.movielens_id, s.title, s.release_year, s.imdb_id, s.tmdb_id
-        FROM source_movies s LEFT JOIN movies m ON m.movielens_id = s.movielens_id
-        WHERE m.movie_id IS NULL ORDER BY s.movielens_id;
-        SELECT ROW_COUNT();
-        COMMIT;
-        SELECT COUNT(*) FROM movies JOIN source_movies USING (movielens_id);
-    """)
-    inserted, matched = mysql("\n".join(commands)).splitlines()
-    if int(matched) != len(rows):
-        raise RuntimeError("MovieLens import count mismatch")
-    print(f"Inserted: {inserted}, matched: {matched}")
+    sources = {
+        "source_movies": movies,
+        "source_users": [f"({uid})" for uid in sorted(users)],
+        "source_genres": genres,
+        "source_ratings": ratings,
+        "source_tags": tags,
+    }
+    for table, rows in sources.items():
+        for start in range(0, len(rows), 500):
+            commands.append(f"INSERT INTO {table} VALUES " + ",".join(rows[start:start+500]) + ";")
+    commands.append((ROOT / "scripts/import_relations.sql").read_text(encoding="utf-8"))
+    print(mysql("\n".join(commands)))
 
 
 if __name__ == "__main__":

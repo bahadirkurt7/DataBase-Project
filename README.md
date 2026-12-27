@@ -24,7 +24,7 @@ Java 17 veya üzeri, Maven ve Docker Compose gerekir.
    mvn spring-boot:run
    ```
 
-4. [Film kataloğunu](http://localhost:8080/) aç. Film adına veya yıla göre ara. Detaylar için film adına, güncellemek veya silmek için **Düzenle** düğmesine tıkla.
+4. [Film kataloğunu](http://localhost:8080/) aç. Film adı, yıl ve tür filtrelerini birlikte kullanabilirsin. Detaylar için film adına, güncellemek veya silmek için **Düzenle** düğmesine tıkla.
 
 Docker Desktop, `mounts denied` hatası verirse **Settings → Resources → File sharing** bölümünden projenin `db` klasörünü paylaş ve kurulum komutunu tekrar çalıştır.
 
@@ -65,7 +65,7 @@ Her üye bir özellik dalında çalışır ve değişikliğini pull request ile 
 - Kaynak kodu, raporu, sunumu, doldurulmuş değerlendirme formunu ve GitHub bağlantısını tek ZIP paketine koyun. Bağımlılıkları ve derleme çıktılarını pakete dahil etmeyin.
 - Sunumda ER diyagramını, 3NF örneğini, tablo başına satır sayısını ve her üye için gerçek CRUD SQL'i ile bir JOIN, GROUP BY/HAVING veya alt sorgu örneğini gösterin. Canlı demoda arama, filtreleme, ekleme, güncelleme, silme ve bir doğrulama örneği gösterin.
 
-## MovieLens film aktarımı
+## MovieLens veri aktarımı
 
 MySQL çalışırken proje kökünde Python 3 ile aşağıdaki komutları çalıştır. Betik Docker Compose üzerinden MySQL'e bağlanır.
 
@@ -77,4 +77,14 @@ python3 scripts/import_movielens.py
 
 [GroupLens MovieLens Latest Small](https://grouplens.org/datasets/movielens/latest/) arşivindeki `movies.csv` ve `links.csv` dosyaları film adına, yıla, IMDb ve TMDB numaralarına kaynak olur. Kullanım koşulları ve atıf bilgileri arşivdeki README dosyasındadır.
 
-Betik ilk çalıştırmada `movies.movielens_id` sütununu benzersiz olarak ekler. Tekrar çalıştırıldığında yalnızca eksik filmleri ekler. Yerel kayıtlar ve mevcut düzenlemeler korunur. Tür, puan ve etiket aktarırken CSV'deki `movieId` değerini `movies.movielens_id` ile eşleştirip ilişkilerde yerel `movie_id` değerini kullanın.
+Aynı komut `movies.csv` içindeki türleri ve film bağlantılarını, `ratings.csv` içindeki puanları ve `tags.csv` içindeki etiketleri de yükler. Tür belirtilmeyen filmlere yapay bir tür eklenmez. MovieLens Small kullanıcıları `ml_small_` önekiyle anonim kaydedilir. Bunlar örnek web kullanıcısından ayrıdır. Arşivdeki etiketler herkese açık ve onaylı olarak yüklenir. Katalogdaki detay penceresi yalnızca herkese açık, onaylı etiketlerden en çok kullanıcıya sahip sekizini gösterir.
+
+Mevcut kurulumlarda aktarım betiğini yeniden çalıştırın. Betik eksik `movies.movielens_id` ve `users.movielens_id` sütunlarını ekler. Bu sütunlar kaynak kimliklerini tutar. Uygulamanın yabancı anahtarları her zaman yerel `movie_id` ve `user_id` değerlerini kullanır. Örneğin CSV'deki 1 numaralı film yerel veritabanında 3 numaralı film olabilir.
+
+Aynı arşivi tekrar yükleyince mevcut kayıtlar korunur. Eksik kayıtlar tekrar eklenir. Puanları kullanıcı ve film çiftiyle, etiketleri kullanıcı, film, zaman ve etiket metniyle eşleştiriyoruz. Şema değişikliklerini takiben veriler tek işlemde yazılır. Çıktıda her tablo için yeni kayıt sayısı görünür. Bu betik yalnızca `ml-latest-small` içindir.
+
+### Katalog sorguları
+
+- `GET /api/movies/genres` etkin türleri döndürür.
+- `GET /api/movies?page=1&genre=Comedy&year=1995&q=the` tür, yıl ve ad filtrelerini birlikte uygular.
+- `GET /api/movies/{id}/community` yerel film kimliğine göre ortalama puanı, oy sayısını, türleri ve etiketleri getirir. Puan yoksa `average` değeri `null`, `votes` değeri sıfırdır.
